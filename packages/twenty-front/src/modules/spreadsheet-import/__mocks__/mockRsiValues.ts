@@ -1,9 +1,9 @@
 import { defaultSpreadsheetImportProps } from '@/spreadsheet-import/provider/components/SpreadsheetImport';
-import {
+import type {
   SpreadsheetImportDialogOptions,
-  SpreadsheetImportFields
+  SpreadsheetImportFields,
 } from '@/spreadsheet-import/types';
-import { SpreadsheetColumns } from '@/spreadsheet-import/types/SpreadsheetColumns';
+import type { SpreadsheetColumns } from '@/spreadsheet-import/types/SpreadsheetColumns';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { sleep } from '~/utils/sleep';
 
@@ -162,7 +162,7 @@ export const mockRsiValues = mockComponentBehaviourForTypes({
     await sleep(4000, (resolve) => resolve(data));
     return data;
   },
-  availableFieldMetadataItems: []
+  availableFieldMetadataItems: [],
 });
 
 export const editableTableInitialData = [

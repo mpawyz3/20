@@ -40,20 +40,22 @@
       "dependsOn": ["^build"]
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
+      "executor": "nx:run-commands",
       "cache": true,
-      "outputs": ["{options.outputFile}"],
       "options": {
-        "eslintConfig": "{projectRoot}/eslint.config.mjs",
+        "cwd": "{projectRoot}",
+        "command": "npx oxlint -c .oxlintrc.json src --max-warnings=0 && prettier {args.files} --check --cache {args.cache} --cache-location {args.cacheLocation} --cache-strategy {args.cacheStrategy}",
+        "files": "src",
         "cache": true,
-        "cacheLocation": "{workspaceRoot}/.cache/eslint"
+        "cacheLocation": "../../.cache/prettier/{projectRoot}",
+        "cacheStrategy": "metadata"
       },
       "configurations": {
         "ci": {
           "cacheStrategy": "content"
         },
         "fix": {
-          "fix": true
+          "command": "npx oxlint -c .oxlintrc.json src --fix && prettier {args.files} --write --cache {args.cache} --cache-location {args.cacheLocation} --cache-strategy {args.cacheStrategy}"
         }
       },
       "dependsOn": ["^build"]
@@ -62,12 +64,12 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "git diff --name-only --diff-filter=d main | grep -E '{args.pattern}' | grep '^{projectRoot}/' | xargs sh -c 'if [ $# -gt 0 ]; then npx eslint --config {projectRoot}/eslint.config.mjs \"$@\"; fi' _",
+        "command": "git diff --name-only --diff-filter=d main | grep -E '{args.pattern}' | grep '^{projectRoot}/' | xargs sh -c 'if [ $# -gt 0 ]; then npx oxlint -c {projectRoot}/.oxlintrc.json \"$@\"; fi' _",
         "pattern": "\\.(ts|tsx|js|jsx)$"
       },
       "configurations": {
         "fix": {
-          "command": "git diff --name-only --diff-filter=d main | grep -E '{args.pattern}' | grep '^{projectRoot}/' | xargs sh -c 'if [ $# -gt 0 ]; then npx eslint --config {projectRoot}/eslint.config.mjs --fix \"$@\"; fi' _"
+          "command": "git diff --name-only --diff-filter=d main | grep -E '{args.pattern}' | grep '^{projectRoot}/' | xargs sh -c 'if [ $# -gt 0 ]; then npx oxlint -c {projectRoot}/.oxlintrc.json --fix \"$@\"; fi' _"
         }
       }
     },
