@@ -150,6 +150,7 @@ export const createStandardViewFlatMetadata = <
     viewGroupUniversalIdentifiers: [],
     viewFilterGroupIds: [],
     viewFilterGroupUniversalIdentifiers: [],
+    viewSortIds: [],
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

@@ -161,6 +161,7 @@ export const ALL_METADATA_RELATIONS = {
       indexFieldMetadatas: null,
       viewFields: { metadataName: 'viewField' },
       viewFilters: { metadataName: 'viewFilter' },
+      viewSorts: { metadataName: 'viewSort' },
       kanbanAggregateOperationViews: { metadataName: 'view' },
       calendarViews: { metadataName: 'view' },
       mainGroupByFieldMetadataViews: { metadataName: 'view' },
@@ -222,8 +223,7 @@ export const ALL_METADATA_RELATIONS = {
       },
       viewGroups: { metadataName: 'viewGroup' },
       viewFieldGroups: { metadataName: 'viewFieldGroup' },
-      // @ts-expect-error TODO migrate viewSort to v2
-      viewSorts: null,
+      viewSorts: { metadataName: 'viewSort' },
     },
   },
   viewField: {
@@ -297,6 +297,25 @@ export const ALL_METADATA_RELATIONS = {
         metadataName: 'view',
         flatEntityForeignKeyAggregator: 'viewGroupIds',
         foreignKey: 'viewId',
+        isNullable: false,
+      },
+      workspace: null,
+      application: null,
+    },
+    oneToMany: {},
+  },
+  viewSort: {
+    manyToOne: {
+      view: {
+        metadataName: 'view',
+        flatEntityForeignKeyAggregator: 'viewSortIds',
+        foreignKey: 'viewId',
+        isNullable: false,
+      },
+      fieldMetadata: {
+        metadataName: 'fieldMetadata',
+        flatEntityForeignKeyAggregator: 'viewSortIds',
+        foreignKey: 'fieldMetadataId',
         isNullable: false,
       },
       workspace: null,

@@ -1,7 +1,11 @@
 import { gql } from '@apollo/client';
+import { VIEW_SORT_FRAGMENT } from '@/views/graphql/fragments/viewSortFragment';
 
 export const DESTROY_CORE_VIEW_SORT = gql`
-  mutation DestroyCoreViewSort($id: String!) {
-    destroyCoreViewSort(id: $id)
+  ${VIEW_SORT_FRAGMENT}
+  mutation DestroyCoreViewSort($input: DestroyViewSortInput!) {
+    destroyCoreViewSort(input: $input) {
+      ...ViewSortFragment
+    }
   }
 `;
