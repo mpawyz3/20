@@ -12,8 +12,8 @@ import { navigationMenuItemsDraftStateV2 } from '@/navigation-menu-item/states/n
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/utils/filterWorkspaceNavigationMenuItems';
 import { isNavigationMenuItemFolder } from '@/navigation-menu-item/utils/isNavigationMenuItemFolder';
 import { isNavigationMenuItemLink } from '@/navigation-menu-item/utils/isNavigationMenuItemLink';
-import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { prefetchNavigationMenuItemsState } from '@/prefetch/states/prefetchNavigationMenuItemsState';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 
 export const useSaveNavigationMenuItemsDraft = () => {
   const { updateNavigationMenuItem } = useUpdateNavigationMenuItem();
@@ -91,6 +91,7 @@ export const useSaveNavigationMenuItemsDraft = () => {
           if (isNavigationMenuItemFolder(draftItem)) {
             input.name = draftItem.name ?? undefined;
             input.icon = draftItem.icon ?? null;
+            input.color = draftItem.color ?? null;
           } else if (isNavigationMenuItemLink(draftItem)) {
             input.name = draftItem.name ?? 'Link';
             const linkUrl = (draftItem.link ?? '').trim();
@@ -110,6 +111,10 @@ export const useSaveNavigationMenuItemsDraft = () => {
 
           if (isDefined(draftItem.folderId)) {
             input.folderId = draftItem.folderId;
+          }
+
+          if (draftItem.color !== undefined) {
+            input.color = draftItem.color ?? null;
           }
 
           await createNavigationMenuItemMutation({
@@ -137,13 +142,16 @@ export const useSaveNavigationMenuItemsDraft = () => {
           const iconChanged =
             isNavigationMenuItemFolder(draftItem) &&
             (original.icon ?? null) !== (draftItem.icon ?? null);
+          const colorChanged =
+            (original.color ?? null) !== (draftItem.color ?? null);
 
           if (
             positionChanged ||
             folderIdChanged ||
             nameChanged ||
             linkChanged ||
-            iconChanged
+            iconChanged ||
+            colorChanged
           ) {
             const updateInput: {
               id: string;
@@ -152,6 +160,7 @@ export const useSaveNavigationMenuItemsDraft = () => {
               name?: string;
               link?: string | null;
               icon?: string | null;
+              color?: string | null;
             } = { id: draftItem.id };
 
             if (positionChanged) {
@@ -180,6 +189,9 @@ export const useSaveNavigationMenuItemsDraft = () => {
             }
             if (iconChanged && isNavigationMenuItemFolder(draftItem)) {
               updateInput.icon = draftItem.icon ?? null;
+            }
+            if (colorChanged) {
+              updateInput.color = draftItem.color ?? null;
             }
 
             await updateNavigationMenuItem(updateInput);

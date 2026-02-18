@@ -1,4 +1,5 @@
 import { useTheme } from '@emotion/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useRecoilValue } from 'recoil';
 import { isDefined } from 'twenty-shared/utils';
 import { Avatar, useIcons } from 'twenty-ui/display';
@@ -6,8 +7,10 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 import { StyledNavigationMenuItemIconContainer } from '@/navigation-menu-item/components/NavigationMenuItemIconContainer';
 import { ObjectIconWithViewOverlay } from '@/navigation-menu-item/components/ObjectIconWithViewOverlay';
+import { DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER } from '@/navigation-menu-item/constants/NavigationMenuItemDefaultColorFolder';
+import { DEFAULT_NAVIGATION_MENU_ITEM_COLOR_LINK } from '@/navigation-menu-item/constants/NavigationMenuItemDefaultColorLink';
 import { NavigationMenuItemType } from '@/navigation-menu-item/constants/NavigationMenuItemType';
-import { getNavigationMenuItemIconColors } from '@/navigation-menu-item/utils/getNavigationMenuItemIconColors';
+import { getNavigationMenuItemIconStyleFromColor } from '@/navigation-menu-item/utils/getNavigationMenuItemIconColors';
 import { type ProcessedNavigationMenuItem } from '@/navigation-menu-item/utils/sortNavigationMenuItems';
 import { useGetStandardObjectIcon } from '@/object-metadata/hooks/useGetStandardObjectIcon';
 import { objectMetadataItemsState } from '@/object-metadata/states/objectMetadataItemsState';
@@ -31,7 +34,6 @@ export const NavigationMenuItemIcon = ({
 
   const isRecord =
     navigationMenuItem.itemType === NavigationMenuItemType.RECORD;
-  const isLink = navigationMenuItem.itemType === NavigationMenuItemType.LINK;
   const isObjectIndexView =
     navigationMenuItem.itemType === NavigationMenuItemType.VIEW &&
     navigationMenuItem.viewKey === ViewKey.Index;
@@ -57,6 +59,11 @@ export const NavigationMenuItemIcon = ({
       <ObjectIconWithViewOverlay
         ObjectIcon={ObjectIconForView}
         ViewIcon={ViewIcon}
+        objectColor={
+          isNavigationMenuItemEditingEnabled
+            ? navigationMenuItem.color
+            : undefined
+        }
       />
     );
   }
@@ -66,22 +73,25 @@ export const NavigationMenuItemIcon = ({
     (navigationMenuItem.Icon ? getIcon(navigationMenuItem.Icon) : undefined);
 
   const placeholderColorSeed = navigationMenuItem.targetRecordId ?? undefined;
-  const iconColors = getNavigationMenuItemIconColors(theme);
-  const iconBackgroundColor = isNavigationMenuItemEditingEnabled
-    ? isRecord
-      ? undefined
-      : isLink
-        ? iconColors.link
-        : isViewWithOverlay
-          ? iconColors.view
-          : iconColors.object
-    : undefined;
 
-  const iconColorToUse = iconBackgroundColor
-    ? theme.grayScale.gray1
+  const effectiveColor = isNonEmptyString(navigationMenuItem.color)
+    ? navigationMenuItem.color
+    : navigationMenuItem.itemType === NavigationMenuItemType.FOLDER
+      ? DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER
+      : navigationMenuItem.itemType === NavigationMenuItemType.LINK
+        ? DEFAULT_NAVIGATION_MENU_ITEM_COLOR_LINK
+        : undefined;
+  const iconStyle =
+    isNavigationMenuItemEditingEnabled && !isRecord
+      ? getNavigationMenuItemIconStyleFromColor(theme, effectiveColor)
+      : null;
+  const iconBackgroundColor = iconStyle?.backgroundColor;
+  const iconColorToUse = iconStyle
+    ? iconStyle.iconColor
     : StandardIcon
       ? IconColor
       : theme.font.color.secondary;
+  const iconBorderColor = iconStyle?.borderColor;
 
   const avatar = (
     <Avatar
@@ -102,6 +112,7 @@ export const NavigationMenuItemIcon = ({
   return (
     <StyledNavigationMenuItemIconContainer
       $backgroundColor={iconBackgroundColor}
+      $borderColor={iconBorderColor}
     >
       {avatar}
     </StyledNavigationMenuItemIconContainer>

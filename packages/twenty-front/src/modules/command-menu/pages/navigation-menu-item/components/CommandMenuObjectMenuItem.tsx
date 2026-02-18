@@ -1,13 +1,12 @@
-import { useTheme } from '@emotion/react';
 import { useRecoilValue } from 'recoil';
 import { isDefined } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/display';
 
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { CommandMenuItemWithAddToNavigationDrag } from '@/command-menu/components/CommandMenuItemWithAddToNavigationDrag';
-import { IconWithBackground } from '@/navigation-menu-item/components/IconWithBackground';
+import { NavigationMenuItemStyleIcon } from '@/navigation-menu-item/components/NavigationMenuItemStyleIcon';
 import { NavigationMenuItemType } from '@/navigation-menu-item/constants/NavigationMenuItemType';
-import { getNavigationMenuItemIconColors } from '@/navigation-menu-item/utils/getNavigationMenuItemIconColors';
+import { getStandardObjectIconColor } from '@/navigation-menu-item/utils/getStandardObjectIconColor';
 import { type ObjectMetadataItem } from '@/object-metadata/types/ObjectMetadataItem';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { coreIndexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/coreIndexViewIdFromObjectMetadataItemFamilySelector';
@@ -28,9 +27,7 @@ export const CommandMenuObjectMenuItem = ({
   variant,
   dragIndex,
 }: CommandMenuObjectMenuItemProps) => {
-  const theme = useTheme();
   const { getIcon } = useIcons();
-  const iconColors = getNavigationMenuItemIconColors(theme);
   const defaultViewId = useRecoilValue(
     coreIndexViewIdFromObjectMetadataItemFamilySelector({
       objectMetadataItemId: objectMetadataItem.id,
@@ -60,16 +57,17 @@ export const CommandMenuObjectMenuItem = ({
             objectMetadataId: objectMetadataItem.id,
             defaultViewId: defaultViewId ?? '',
             label: objectMetadataItem.labelPlural,
+            iconColor: getStandardObjectIconColor(
+              objectMetadataItem.nameSingular,
+            ),
           }}
         />
       ) : (
         <CommandMenuItem
-          Icon={({ size, stroke }) => (
-            <IconWithBackground
+          Icon={() => (
+            <NavigationMenuItemStyleIcon
               Icon={Icon}
-              backgroundColor={iconColors.object}
-              size={size}
-              stroke={stroke}
+              color={getStandardObjectIconColor(objectMetadataItem.nameSingular)}
             />
           )}
           label={objectMetadataItem.labelPlural}
